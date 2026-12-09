@@ -24,8 +24,11 @@
                     Вопросникус
                 </a>
 
-                <form class="d-flex flex-grow-1 gap-2" role="search">
-                    <input class="form-control" type="search" name="s" placeholder="Поиск">
+                <form class="d-flex flex-grow-1 gap-2" role="search" action="{% url 'questions:search' %}" data-question-search>
+                    <div class="position-relative flex-grow-1">
+                        <input class="form-control" type="search" name="q" placeholder="Поиск" aria-label="Поиск вопросов" aria-controls="search-results" autocomplete="off" maxlength="100">
+                        <div id="search-results" class="dropdown-menu w-100" hidden aria-live="polite"></div>
+                    </div>
                     <button class="btn btn-success" type="submit">
                         Найти
                     </button>
@@ -112,5 +115,7 @@
 </body>
 <script src="{% static 'questions/js/bootstrap.bundle.min.js' %}"></script>
 <script src="{% static 'questions/js/interactions.js' %}" defer></script>
+<script src="{% static 'questions/js/search.js' %}" defer></script>
+{% block scripts %}{% endblock %}
 
 </html>

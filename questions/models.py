@@ -1,9 +1,11 @@
 from django.conf import settings
+from django.contrib.postgres.indexes import GinIndex
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 
 from .managers import AnswerManager, QuestionManager
+from .search import question_search_vector
 
 
 class Tag(models.Model):
@@ -41,6 +43,7 @@ class Question(models.Model):
         verbose_name = "Вопрос"
         verbose_name_plural = "Вопросы"
         ordering = ["-id"]
+        indexes = [GinIndex(question_search_vector(), name="question_search_gin")]
 
     def __str__(self):
         return self.title
@@ -83,10 +86,7 @@ class Answer(models.Model):
         return self.text[:80]
 
     def get_absolute_url(self):
-        position = Answer.objects.filter(question_id=self.question_id, pk__lte=self.pk).count()
-        page = (position - 1) // 10 + 1
-        url = reverse("questions:detail", kwargs={"question_id": self.question_id})
-        return f"{url}?page={page}#answer-{self.pk}"
+        return reverse("questions:answer_link", kwargs={"question_id": self.question_id, "answer_id": self.pk})
 
 
 class QuestionLike(models.Model):

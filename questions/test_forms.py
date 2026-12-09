@@ -39,8 +39,9 @@ class ContentFormsTests(TestCase):
         response = self.client.post(self.question.get_absolute_url(), {"text": "Мой новый ответ", "author": self.other.pk})
         answer = Answer.objects.get(text="Мой новый ответ")
         self.assertEqual(answer.author, self.owner)
-        self.assertEqual(response.url, f"{self.question.get_absolute_url()}?page=2#answer-{answer.pk}")
-        page = self.client.get(response.url)
+        self.assertEqual(response.url, answer.get_absolute_url())
+        page = self.client.get(response.url, follow=True)
+        self.assertEqual(page.redirect_chain, [(f"{self.question.get_absolute_url()}?page=1#answer-{answer.pk}", 302)])
         self.assertContains(page, f'id="answer-{answer.pk}"')
         self.assertContains(page, "Мой новый ответ")
 

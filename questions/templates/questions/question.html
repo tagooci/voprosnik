@@ -1,15 +1,19 @@
 {% extends 'core/layout/base.html' %}
+{% load static %}
 
 {% block content %}
     {% include 'questions/partials/question.html' with detail=True %}
 
-    <div class="answers d-flex flex-column gap-2">
-        <h3>Ответы ({{ page_obj.paginator.count }})</h3>
-        {% for answer in answers %}
-            {% include 'questions/partials/answer.html' %}
-        {% empty %}
-            <p>Пока нет ни одного ответа к этому вопросу.</p>
-        {% endfor %}
+    <div id="answer-updates"
+        data-page="{{ page_obj.number }}"
+        data-socket-url="{{ realtime_url }}"
+        data-channel="{{ realtime_channel }}"
+        data-token-url="{% url 'questions:realtime_token' %}"
+        data-fragment-url="{% url 'questions:answer_fragment' question.pk %}">
+        <div class="alert alert-info" role="alert" hidden data-answer-alert>
+            Появился новый ответ. <a href="{{ question.get_absolute_url }}">Открыть первую страницу</a>
+        </div>
+        {% include 'questions/partials/answer_list.html' %}
     </div>
 
     {% if user.is_authenticated %}
@@ -28,5 +32,12 @@
 {% endblock %}
 
 {% block pagination %}
-    {% include 'core/partials/pagination.html' %}
+    <div id="answer-pagination">{% include 'core/partials/pagination.html' %}</div>
+{% endblock %}
+
+{% block scripts %}
+    {% if realtime_url %}
+        <script src="{% static 'questions/js/vendor/centrifuge-5.8.0.js' %}" defer></script>
+        <script src="{% static 'questions/js/realtime.js' %}" defer></script>
+    {% endif %}
 {% endblock %}
