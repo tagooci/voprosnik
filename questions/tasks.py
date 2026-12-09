@@ -1,7 +1,19 @@
 from celery import shared_task
+from django.core.cache import cache
 from django.core.mail import EmailMessage
 
 from .models import Answer
+from .sidebar import BEST_MEMBERS_KEY, POPULAR_TAGS_KEY, calculate_best_members, calculate_popular_tags
+
+
+@shared_task(ignore_result=True)
+def refresh_popular_tags():
+    cache.set(POPULAR_TAGS_KEY, calculate_popular_tags())
+
+
+@shared_task(ignore_result=True)
+def refresh_best_members():
+    cache.set(BEST_MEMBERS_KEY, calculate_best_members())
 
 
 @shared_task(ignore_result=True)

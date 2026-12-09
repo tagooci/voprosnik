@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models
 from django.urls import reverse
+from django.utils import timezone
 
 from .managers import AnswerManager, QuestionManager
 
@@ -34,6 +35,7 @@ class Question(models.Model):
         Tag, related_name="questions", verbose_name="Теги", blank=True
     )
     rating = models.IntegerField("Рейтинг", default=0)
+    created_at = models.DateTimeField("Создано", default=timezone.now, editable=False, null=True, db_index=True)
 
     class Meta:
         verbose_name = "Вопрос"
@@ -64,6 +66,7 @@ class Answer(models.Model):
         verbose_name="Вопрос",
     )
     rating = models.IntegerField("Рейтинг", default=0)
+    created_at = models.DateTimeField("Создано", default=timezone.now, editable=False, null=True, db_index=True)
 
     is_correct = models.BooleanField("Правильный ответ", default=False)
 

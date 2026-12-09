@@ -36,6 +36,19 @@ services:
     volumes:
       - .:/app
 
+  beat:
+    build: .
+    command: ["celery", "-A", "application", "beat", "--loglevel=INFO"]
+    env_file:
+      - .env.docker
+    environment:
+      REDIS_HOST: ${REDIS_HOST:-redis}
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - .:/app
+
   maildev:
     image: maildev/maildev:3.0.0
     ports:

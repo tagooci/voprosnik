@@ -74,10 +74,10 @@
                 <aside class="d-flex flex-column gap-5 col-12 col-lg-2 mt-4 mt-lg-0 ">
 
                     <div>
-                        <h2>Теги</h2>
+                        <h2>Популярные теги</h2>
                         <div class="tags d-flex flex-wrap row-gap-2 column-gap-2">
                             {% for tag in sidebar_tags %}
-                            <a href="{{ tag.get_absolute_url }}">{{ tag.name }}</a>
+                            <a href="{{ tag.url }}">{{ tag.name }}</a>
                             {% empty %}
                             <span>Тегов пока нет.</span>
                             {% endfor %}
@@ -86,14 +86,13 @@
 
                     </div>
                     <div>
-                        <h2>Участники</h2>
+                        <h2>Лучшие участники</h2>
                         <div class="members d-flex flex-wrap row-gap-2 column-gap-2">
-                            <span>Артемка</span>
-                            <span>Никитка</span>
-                            <span>Tagooci</span>
-                            <span>Tagooc</span>
-                            <span>Oochov</span>
-                            <span>Sheband0</span>
+                            {% for member in sidebar_members %}
+                            <span>{{ member }}</span>
+                            {% empty %}
+                            <span>Участников пока нет.</span>
+                            {% endfor %}
 
                         </div>
                     </div>

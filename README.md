@@ -13,7 +13,7 @@ DB_NAME, DB_USER и DB_PASSWORD должны совпадать в обоих ф
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-docker compose --env-file .env.docker up -d --build --wait db worker
+docker compose --env-file .env.docker up -d --build --wait db worker beat
 python manage.py migrate
 python manage.py runserver
 
@@ -42,6 +42,7 @@ python manage.py test --noinput
 
 Сайт: http://localhost:8000/
 Тестовые письма в MailDev: http://localhost:1080/
+Логи пересчёта правой колонки: docker compose --env-file .env.docker logs -f beat worker
 Логи: docker compose --env-file .env.docker logs -f web
 Остановка контейнеров: docker compose --env-file .env.docker down
 Для полного Docker-запуска порты 8000, 8080, 5432, 6379, 1080 и 1025 должны быть свободны.

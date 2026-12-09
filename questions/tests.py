@@ -79,11 +79,12 @@ class QuestionPagesTests(TestCase):
 
         Answer.objects.create(question=self.first, author=self.author, text="Ответ")
         pages = [
-            (reverse("questions:index"), 4),
-            (reverse("questions:hot"), 4),
-            (self.tag.get_absolute_url(), 5),
-            (self.first.get_absolute_url(), 5),
+            (reverse("questions:index"), 3),
+            (reverse("questions:hot"), 3),
+            (self.tag.get_absolute_url(), 4),
+            (self.first.get_absolute_url(), 4),
         ]
+        # Прогреваем кэш правой колонки перед замерами.
         self.client.get(reverse("questions:index"))
         for url, expected in pages:
             with self.subTest(url=url, size="small"):

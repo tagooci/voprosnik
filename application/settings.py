@@ -93,11 +93,37 @@ DATABASES = {
 }
 
 
-# Celery
+# Redis: очередь, кэш и расписание хранятся в разных базах.
 REDIS_HOST = os.getenv("REDIS_HOST", "127.0.0.1")
 REDIS_PORT = os.getenv("REDIS_PORT", "6379")
 REDIS_BROKER_DB = os.getenv("REDIS_BROKER_DB", "0")
-CELERY_BROKER_URL = f"redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_BROKER_DB}"
+REDIS_CACHE_DB = os.getenv("REDIS_CACHE_DB", "1")
+REDIS_BEAT_DB = os.getenv("REDIS_BEAT_DB", "2")
+REDIS_URL = f"redis://{REDIS_HOST}:{REDIS_PORT}"
+
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": f"{REDIS_URL}/{REDIS_CACHE_DB}",
+        "TIMEOUT": 600,
+        "OPTIONS": {"IGNORE_EXCEPTIONS": True, "SOCKET_CONNECT_TIMEOUT": 2, "SOCKET_TIMEOUT": 2},
+    },
+}
+
+CELERY_BROKER_URL = f"{REDIS_URL}/{REDIS_BROKER_DB}"
+CELERY_BEAT_SCHEDULER = "redbeat.RedBeatScheduler"
+CELERY_REDBEAT_REDIS_URL = f"{REDIS_URL}/{REDIS_BEAT_DB}"
+SIDEBAR_REFRESH_SECONDS = int(os.getenv("SIDEBAR_REFRESH_SECONDS", "300"))
+CELERY_BEAT_SCHEDULE = {
+    "refresh-popular-tags": {
+        "task": "questions.tasks.refresh_popular_tags",
+        "schedule": SIDEBAR_REFRESH_SECONDS,
+    },
+    "refresh-best-members": {
+        "task": "questions.tasks.refresh_best_members",
+        "schedule": SIDEBAR_REFRESH_SECONDS,
+    },
+}
 
 
 # Password validation
@@ -160,6 +186,9 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "noreply@example.com")
 
 # Панель диагностики включена только при разработке, вне автоматических тестов.
 TESTING = "test" in sys.argv or "PYTEST_VERSION" in os.environ
+if TESTING:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+
 if DEBUG and not TESTING:
     INSTALLED_APPS += ["debug_toolbar"]
     MIDDLEWARE.insert(0, "debug_toolbar.middleware.DebugToolbarMiddleware")
