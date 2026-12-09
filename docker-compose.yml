@@ -25,13 +25,22 @@ services:
       - .env.docker
     environment:
       REDIS_HOST: ${REDIS_HOST:-redis}
+      EMAIL_HOST: ${EMAIL_HOST:-maildev}
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
+      maildev:
+        condition: service_healthy
     volumes:
       - .:/app
+
+  maildev:
+    image: maildev/maildev:3.0.0
+    ports:
+      - "127.0.0.1:1080:1080"
+      - "127.0.0.1:1025:1025"
 
   redis:
     image: redis:7.4-alpine

@@ -9,11 +9,11 @@ DB_NAME, DB_USER и DB_PASSWORD должны совпадать в обоих ф
 В .env.local оставьте DB_HOST=127.0.0.1, в .env.docker укажите DB_HOST=db.
 Файлы .env.local и .env.docker не добавляются в Git.
 
-Локальный запуск Django с PostgreSQL в Docker:
+Локальный запуск Django с PostgreSQL и воркером в Docker:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-docker compose --env-file .env.docker up -d --wait db
+docker compose --env-file .env.docker up -d --build --wait db worker
 python manage.py migrate
 python manage.py runserver
 
@@ -41,9 +41,10 @@ python manage.py test --noinput
 Панель SQL доступна локально при DEBUG=True; при DEBUG=False отключена.
 
 Сайт: http://localhost:8000/
+Тестовые письма в MailDev: http://localhost:1080/
 Логи: docker compose --env-file .env.docker logs -f web
 Остановка контейнеров: docker compose --env-file .env.docker down
-Для полного Docker-запуска порты 8000, 8080 и 5432 должны быть свободны.
+Для полного Docker-запуска порты 8000, 8080, 5432, 6379, 1080 и 1025 должны быть свободны.
 Код подключён из текущей папки; после изменения зависимостей пересоберите образ.
 Тома media и postgres_data сохраняют файлы и БД после down.
 Вход настоящий: зарегистрируйтесь на /signup/ или используйте своего суперпользователя.

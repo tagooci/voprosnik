@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -9,6 +10,7 @@ from django.views.decorators.http import require_http_methods
 from core.pagination import paginate
 from .forms import AnswerForm, AnswerVoteForm, CorrectAnswerForm, QuestionForm, QuestionVoteForm
 from .models import Answer, Question, Tag
+from .tasks import send_answer_email
 
 
 def index(request):
@@ -36,7 +38,14 @@ def question_detail(request, question_id):
         return redirect_to_login(request.get_full_path())
     form = AnswerForm(request.POST if request.method == "POST" else None, user=request.user, question=question)
     if request.method == "POST" and form.is_valid():
-        return redirect(form.save())
+        answer = form.save()
+        answer_path = answer.get_absolute_url()
+        answer_url = request.build_absolute_uri(answer_path)
+        transaction.on_commit(
+            lambda: send_answer_email.delay(answer.pk, answer_url),
+            robust=True,
+        )
+        return redirect(answer_path)
     page = paginate(Answer.objects.for_question(question).with_user_vote(request.user), request)
     return render(request, "questions/question.html", {
         "question": question, "answers": page, "page_obj": page, "form": form,

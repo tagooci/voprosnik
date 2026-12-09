@@ -145,10 +145,17 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": os.getenv("EMAIL_HOST", "127.0.0.1"),
+            "port": int(os.getenv("EMAIL_PORT", "1025")),
+            "use_tls": os.getenv("EMAIL_USE_TLS", "False").lower() in ("true", "1", "yes"),
+            "timeout": 10,
+        },
     },
 }
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "noreply@example.com")
 
 
 # Панель диагностики включена только при разработке, вне автоматических тестов.
