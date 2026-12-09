@@ -4,8 +4,12 @@ services:
     command: ["sh", "-c", "python manage.py collectstatic --noinput && exec python manage.py runserver 0.0.0.0:8000"]
     env_file:
       - .env.docker
+    environment:
+      REDIS_HOST: ${REDIS_HOST:-redis}
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     ports:
       - "8000:8000"
@@ -13,6 +17,34 @@ services:
       - .:/app
       - media:/app/media
       - collected_static:/app/static
+
+  worker:
+    build: .
+    command: ["celery", "-A", "application", "worker", "--loglevel=INFO", "--concurrency=1"]
+    env_file:
+      - .env.docker
+    environment:
+      REDIS_HOST: ${REDIS_HOST:-redis}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - .:/app
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   nginx:
     image: nginx:stable-alpine
@@ -48,3 +80,4 @@ volumes:
   collected_static:
   media:
   postgres_data:
+  redis_data:

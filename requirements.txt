@@ -6,3 +6,4 @@ psycopg[binary]==3.3.9
 python-dotenv==1.2.4
 Faker==40.54.0
 django-debug-toolbar==8.0.0
+celery[redis]==5.7.0
